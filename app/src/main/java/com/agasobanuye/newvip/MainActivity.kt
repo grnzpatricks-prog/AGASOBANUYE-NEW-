@@ -303,27 +303,31 @@ fun AgasobanuyeApp() {
         }
     }
 
-    if (showAdd) {
-        AddMemberDialog(
-            onDismiss = { showAdd = false },
-            onAdd = { n, p ->
-                db.collection("members").add(
-                    mapOf(
-                        "name" to n,
-                        "phone" to p,
-                        "paid" to false,
-                        "expiry" to 0L,
-                        "lastPaymentAt" to 0L,
-                        "createdAt" to System.currentTimeMillis()
-                    )
-                ).addOnFailureListener {
-                    error = it.localizedMessage ?: "Could not add member"
-                }
+ 
+if (showAdd) {
+    AddMemberDialog(
+        onDismiss = { showAdd = false },
+        onAdd = { n, p ->
+            error = null
+
+            db.collection("members").add(
+                mapOf(
+                    "name" to n.trim(),
+                    "phone" to p.trim(),
+                    "paid" to false,
+                    "expiry" to 0L,
+                    "lastPaymentAt" to 0L,
+                    "createdAt" to System.currentTimeMillis()
+                )
+            ).addOnSuccessListener {
                 showAdd = false
+            }.addOnFailureListener { e ->
+                error = e.localizedMessage ?: "Could not add member"
             }
-        )
-    }
+        }
+    )
 }
+
 
 @Composable
 fun StatCard(title: String, value: String, emoji: String, modifier: Modifier) {
