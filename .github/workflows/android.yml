@@ -1,3 +1,4 @@
+
 name: Build AGASOBANUYE NEW APK
 
 on:
@@ -12,6 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -22,15 +24,40 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build tools
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
       - name: Build APK
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - run: gradle --no-daemon assembleDebug
+      - name: Clean and build
+        run: |
+          gradle --no-daemon --no-build-cache clean assembleDebug
+
+      - name: Validate APK
+        run: |
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+
+          test -s "$APK"
+
+          python3 -c "import zipfile; z=zipfile.ZipFile('$APK'); bad=z.testzip(); print('APK ZIP check:', bad or 'OK'); exit(1 if bad else 0)"
+
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -n 1)
+
+          test -n "$APKSIGNER"
+
+          "$APKSIGNER" verify --verbose "$APK"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: AGASOBANUYE-NEW-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
