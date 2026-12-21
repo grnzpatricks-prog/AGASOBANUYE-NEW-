@@ -5,7 +5,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -17,6 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.google.firebase.FirebaseApp
@@ -26,6 +26,7 @@ import com.google.firebase.firestore.ListenerRegistration
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
 private val Bg = Color(0xFF17120F)
@@ -40,7 +41,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         FirebaseApp.initializeApp(this)
-        setContent { MaterialTheme { AgasobanuyeApp() } }
+        setContent {
+            MaterialTheme {
+                AgasobanuyeApp()
+            }
+        }
     }
 }
 
@@ -58,89 +63,145 @@ fun AgasobanuyeApp() {
     val auth = remember { FirebaseAuth.getInstance() }
     val db = remember { FirebaseFirestore.getInstance() }
 
-    var signedIn by remember { mutableStateOf(auth.currentUser != null) }
+    var signedIn by remember {
+        mutableStateOf(auth.currentUser != null)
+    }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
-
     var members by remember { mutableStateOf(listOf<Member>()) }
     var search by remember { mutableStateOf("") }
     var filter by remember { mutableStateOf("All") }
     var language by remember { mutableStateOf(false) }
     var showAdd by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var editingMember by remember { mutableStateOf<Member?>(null) }
 
     DisposableEffect(signedIn) {
         var listener: ListenerRegistration? = null
+
         if (signedIn) {
-            listener = db.collection("members").addSnapshotListener { snap, _ ->
-                members = snap?.documents?.map { d ->
-                    Member(
-                        id = d.id,
-                        name = d.getString("name") ?: "",
-                        phone = d.getString("phone") ?: "",
-                        paid = d.getBoolean("paid") ?: false,
-                        expiry = d.getLong("expiry") ?: 0L,
-                        lastPaymentAt = d.getLong("lastPaymentAt") ?: 0L
-                    )
-                } ?: emptyList()
-            }
+            listener = db.collection("members")
+                .addSnapshotListener { snapshot, exception ->
+                    if (exception != null) {
+                        error = exception.localizedMessage
+                            ?: "Could not load members"
+                    } else {
+                        members = snapshot?.documents?.map { doc ->
+                            Member(
+                                id = doc.id,
+                                name = doc.getString("name") ?: "",
+                                phone = doc.getString("phone") ?: "",
+                                paid = doc.getBoolean("paid") ?: false,
+                                expiry = doc.getLong("expiry") ?: 0L,
+                                lastPaymentAt =
+                                    doc.getLong("lastPaymentAt") ?: 0L
+                            )
+                        } ?: emptyList()
+                    }
+                }
         }
-        onDispose { listener?.remove() }
+
+        onDispose {
+            listener?.remove()
+        }
     }
 
     val now = System.currentTimeMillis()
-    val active = members.count { it.paid && it.expiry > now }
-    val overdue = members.count { !it.paid || it.expiry <= now }
+
+    val active = members.count {
+        it.paid && it.expiry > now
+    }
+
+    val overdue = members.count {
+        !it.paid || it.expiry <= now
+    }
+
     val expiring = members.count {
         it.paid && it.expiry > now &&
             it.expiry - now <= TimeUnit.DAYS.toMillis(5)
     }
-    val monthStart = java.util.Calendar.getInstance().apply {
-        set(java.util.Calendar.DAY_OF_MONTH, 1)
-        set(java.util.Calendar.HOUR_OF_DAY, 0)
-        set(java.util.Calendar.MINUTE, 0)
-        set(java.util.Calendar.SECOND, 0)
-        set(java.util.Calendar.MILLISECOND, 0)
-    }.timeInMillis
-    val collected = members.count { it.lastPaymentAt >= monthStart } * 2000
 
-    val filtered = members.filter { m ->
-        val matches = m.name.contains(search, true) ||
-            m.phone.contains(search, true)
+    val monthStart = Calendar.getInstance().apply {
+        set(Calendar.DAY_OF_MONTH, 1)
+        set(Calendar.HOUR_OF_DAY, 0)
+        set(Calendar.MINUTE, 0)
+        set(Calendar.SECOND, 0)
+        set(Calendar.MILLISECOND, 0)
+    }.timeInMillis
+
+    val collected = members.count {
+        it.lastPaymentAt >= monthStart
+    } * 2000
+
+    val filtered = members.filter { member ->
+        val matches =
+            member.name.contains(search, ignoreCase = true) ||
+            member.phone.contains(search, ignoreCase = true)
+
         val status = when (filter) {
-            "Overdue" -> !m.paid || m.expiry <= now
-            "Expiring Soon" -> m.paid && m.expiry > now &&
-                m.expiry - now <= TimeUnit.DAYS.toMillis(5)
-            "Paid" -> m.paid && m.expiry > now
+            "Overdue" -> !member.paid || member.expiry <= now
+            "Expiring Soon" ->
+                member.paid && member.expiry > now &&
+                member.expiry - now <= TimeUnit.DAYS.toMillis(5)
+            "Paid" -> member.paid && member.expiry > now
             else -> true
         }
+
         matches && status
     }
 
-    Surface(modifier = Modifier.fillMaxSize(), color = Bg) {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = Bg
+    ) {
         if (!signedIn) {
             Column(
-                Modifier.fillMaxSize().padding(24.dp),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(24.dp),
                 verticalArrangement = Arrangement.Center
             ) {
-                Text("🎬 AGASOBANUYE", color = Orange, fontSize = 30.sp,
-                    fontWeight = FontWeight.Black)
-                Text("NEW VIP", color = White, fontSize = 25.sp,
-                    fontWeight = FontWeight.Bold)
+                Text(
+                    "🎬 AGASOBANUYE",
+                    color = Orange,
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Black
+                )
+
+                Text(
+                    "NEW VIP 🔥",
+                    color = White,
+                    fontSize = 27.sp,
+                    fontWeight = FontWeight.Black
+                )
+
                 Spacer(Modifier.height(28.dp))
+
                 InputBox(email, { email = it }, "Email")
+
                 Spacer(Modifier.height(12.dp))
-                InputBox(password, { password = it }, "Password")
+
+                PasswordBox(password, { password = it })
+
                 Spacer(Modifier.height(18.dp))
+
                 OrangeButton("LOGIN") {
                     error = ""
-                    auth.signInWithEmailAndPassword(email.trim(), password)
-                        .addOnSuccessListener { signedIn = true }
-                        .addOnFailureListener {
-                            error = it.localizedMessage ?: "Login failed"
-                        }
+
+                    auth.signInWithEmailAndPassword(
+                        email.trim(),
+                        password
+                    ).addOnSuccessListener {
+                        signedIn = true
+                    }.addOnFailureListener {
+                        error = it.localizedMessage ?: "Login failed"
+                    }
                 }
-                if (error.isNotBlank()) Text(error, color = Red)
+
+                if (error.isNotBlank()) {
+                    Text(error, color = Red)
+                }
             }
         } else {
             LazyColumn(
@@ -151,23 +212,45 @@ fun AgasobanuyeApp() {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("🎬 AGASOBANUYE", color = Orange,
-                                fontSize = 27.sp, fontWeight = FontWeight.Black)
-                            Text("NEW VIP 🔥", color = White,
-                                fontSize = 25.sp, fontWeight = FontWeight.Black)
-                            Text("MEMBER SUBSCRIPTION TRACKER",
-                                color = Muted, fontSize = 10.sp,
-                                letterSpacing = 2.sp)
+                            Text(
+                                "🎬 AGASOBANUYE",
+                                color = Orange,
+                                fontSize = 27.sp,
+                                fontWeight = FontWeight.Black
+                            )
+
+                            Text(
+                                "NEW VIP 🔥",
+                                color = White,
+                                fontSize = 25.sp,
+                                fontWeight = FontWeight.Black
+                            )
+
+                            Text(
+                                "MEMBER SUBSCRIPTION TRACKER",
+                                color = Muted,
+                                fontSize = 10.sp,
+                                letterSpacing = 2.sp
+                            )
                         }
+
                         Column(horizontalAlignment = Alignment.End) {
-                            TextButton(onClick = { language = !language }) {
-                                Text(if (language) "KIR 🇧🇮" else "EN 🇬🇧",
-                                    color = Orange)
+                            TextButton(
+                                onClick = { language = !language }
+                            ) {
+                                Text(
+                                    if (language) "KIR 🇧🇮" else "EN 🇬🇧",
+                                    color = Orange
+                                )
                             }
-                            TextButton(onClick = {
-                                auth.signOut()
-                                signedIn = false
-                            }) {
+
+                            TextButton(
+                                onClick = {
+                                    auth.signOut()
+                                    signedIn = false
+                                    error = ""
+                                }
+                            ) {
                                 Text("LOG OUT", color = Muted)
                             }
                         }
@@ -175,44 +258,84 @@ fun AgasobanuyeApp() {
                 }
 
                 item {
-                    Text("DASHBOARD OVERVIEW", color = Orange,
-                        fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text(
+                        "DASHBOARD OVERVIEW",
+                        color = Orange,
+                        fontWeight = FontWeight.Bold
+                    )
                 }
 
                 item {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            StatCard("REGISTERED MEMBERS", members.size.toString(),
-                                "👥", Modifier.weight(1f))
-                            StatCard("PAID / ACTIVE", active.toString(),
-                                "✅", Modifier.weight(1f))
+                            StatCard(
+                                "REGISTERED MEMBERS",
+                                members.size.toString(),
+                                "👥",
+                                Modifier.weight(1f)
+                            )
+                            StatCard(
+                                "PAID / ACTIVE",
+                                active.toString(),
+                                "✅",
+                                Modifier.weight(1f)
+                            )
                         }
+
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            StatCard("EXPIRING SOON", expiring.toString(),
-                                "⏳", Modifier.weight(1f))
-                            StatCard("OVERDUE", overdue.toString(),
-                                "⚠️", Modifier.weight(1f))
+                            StatCard(
+                                "EXPIRING SOON",
+                                expiring.toString(),
+                                "⏳",
+                                Modifier.weight(1f)
+                            )
+                            StatCard(
+                                "OVERDUE",
+                                overdue.toString(),
+                                "⚠️",
+                                Modifier.weight(1f)
+                            )
                         }
+
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            StatCard("COLLECTED THIS MONTH",
-                                "${collected} FBU", "💰", Modifier.weight(1f))
-                            StatCard("MONTHLY PRICE", "2,000 FBU",
-                                "🎟️", Modifier.weight(1f))
+                            StatCard(
+                                "COLLECTED THIS MONTH",
+                                "$collected FBU",
+                                "💰",
+                                Modifier.weight(1f)
+                            )
+                            StatCard(
+                                "MONTHLY PRICE",
+                                "2,000 FBU",
+                                "🎟️",
+                                Modifier.weight(1f)
+                            )
                         }
                     }
                 }
 
                 item {
                     Card(
-                        colors = CardDefaults.cardColors(containerColor = Panel),
+                        colors = CardDefaults.cardColors(
+                            containerColor = Panel
+                        ),
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(Modifier.padding(16.dp)) {
-                            Text("TOTAL RECORDED AMOUNT",
-                                color = Muted, fontSize = 11.sp)
-                            Text("$collected FBU", color = Orange,
-                                fontSize = 25.sp, fontWeight = FontWeight.Black)
+                            Text(
+                                "TOTAL RECORDED AMOUNT",
+                                color = Muted,
+                                fontSize = 11.sp
+                            )
+                            Text(
+                                "$collected FBU",
+                                color = Orange,
+                                fontSize = 25.sp,
+                                fontWeight = FontWeight.Black
+                            )
                         }
                     }
                 }
@@ -220,38 +343,53 @@ fun AgasobanuyeApp() {
                 item {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            if (language) "ABANYWANYI" else "MEMBER MANAGEMENT",
-                            color = White, fontSize = 17.sp,
+                            if (language) "ABANYWANYI"
+                            else "MEMBER MANAGEMENT",
+                            color = White,
+                            fontSize = 16.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.weight(1f)
                         )
+
                         OrangeButton("+ ADD NEW MEMBER") {
+                            error = ""
                             showAdd = true
                         }
                     }
                 }
 
                 item {
-                    InputBox(search, { search = it },
-                        if (language) "Rondera izina canke telefone" else "Search name or phone")
+                    InputBox(
+                        search,
+                        { search = it },
+                        if (language) "Rondera izina canke telefone"
+                        else "Search name or phone"
+                    )
                 }
 
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("All", "Overdue", "Expiring Soon", "Paid").forEach {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        listOf(
+                            "All",
+                            "Overdue",
+                            "Expiring Soon",
+                            "Paid"
+                        ).forEach { option ->
                             FilterChip(
-                                selected = filter == it,
-                                onClick = { filter = it },
+                                selected = filter == option,
+                                onClick = { filter = option },
                                 label = {
                                     Text(
                                         when {
-                                            language && it == "All" -> "Bose"
-                                            language && it == "Overdue" -> "Bakererewe"
-                                            language && it == "Expiring Soon" -> "Bagira vuba"
-                                            language && it == "Paid" -> "Abishuye"
-                                            else -> it
+                                            language && option == "All" -> "Bose"
+                                            language && option == "Overdue" -> "Bakererewe"
+                                            language && option == "Expiring Soon" -> "Bagira vuba"
+                                            language && option == "Paid" -> "Abishuye"
+                                            else -> option
                                         },
-                                        fontSize = 10.sp
+                                        fontSize = 9.sp
                                     )
                                 },
                                 colors = FilterChipDefaults.filterChipColors(
@@ -264,17 +402,36 @@ fun AgasobanuyeApp() {
                     }
                 }
 
+                if (error.isNotBlank()) {
+                    item {
+                        Text(
+                            error,
+                            color = Red,
+                            fontSize = 12.sp
+                        )
+                    }
+                }
+
                 if (filtered.isEmpty()) {
                     item {
                         Column(
-                            Modifier.fillMaxWidth().padding(vertical = 35.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 35.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text("🎬", fontSize = 55.sp)
-                            Text("NO MEMBERS YET", color = White,
-                                fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                            Text("Add your first member to get started",
-                                color = Muted, fontSize = 12.sp)
+                            Text(
+                                "NO MEMBERS YET",
+                                color = White,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 18.sp
+                            )
+                            Text(
+                                "Add your first member to get started",
+                                color = Muted,
+                                fontSize = 12.sp
+                            )
                         }
                     }
                 } else {
@@ -282,55 +439,112 @@ fun AgasobanuyeApp() {
                         MemberCard(
                             member = member,
                             onPaid = {
-                                val expiry = System.currentTimeMillis() +
+                                val expiry =
+                                    System.currentTimeMillis() +
                                     TimeUnit.DAYS.toMillis(30)
-                                db.collection("members").document(member.id)
+
+                                db.collection("members")
+                                    .document(member.id)
                                     .update(
                                         mapOf(
                                             "paid" to true,
                                             "expiry" to expiry,
-                                            "lastPaymentAt" to System.currentTimeMillis()
+                                            "lastPaymentAt" to
+                                                System.currentTimeMillis()
                                         )
                                     )
+                                    .addOnFailureListener {
+                                        error = it.localizedMessage
+                                            ?: "Payment update failed"
+                                    }
+                            },
+                            onEdit = {
+                                editingMember = member
                             },
                             onDelete = {
-                                db.collection("members").document(member.id).delete()
+                                db.collection("members")
+                                    .document(member.id)
+                                    .delete()
+                                    .addOnFailureListener {
+                                        error = it.localizedMessage
+                                            ?: "Delete failed"
+                                    }
                             }
                         )
                     }
                 }
             }
         }
-    }
 
- 
-if (showAdd) {
-    AddMemberDialog(
-        onDismiss = { showAdd = false },
-        onAdd = { n, p ->
-            error = null
+        if (showAdd && signedIn) {
+            AddMemberDialog(
+                saving = saving,
+                onDismiss = {
+                    if (!saving) showAdd = false
+                },
+                onAdd = { name, phone ->
+                    error = ""
+                    saving = true
 
-            db.collection("members").add(
-                mapOf(
-                    "name" to n.trim(),
-                    "phone" to p.trim(),
-                    "paid" to false,
-                    "expiry" to 0L,
-                    "lastPaymentAt" to 0L,
-                    "createdAt" to System.currentTimeMillis()
-                )
-            ).addOnSuccessListener {
-                showAdd = false
-            }.addOnFailureListener { e ->
-                error = e.localizedMessage ?: "Could not add member"
-            }
+                    db.collection("members")
+                        .add(
+                            mapOf(
+                                "name" to name.trim(),
+                                "phone" to phone.trim(),
+                                "paid" to false,
+                                "expiry" to 0L,
+                                "lastPaymentAt" to 0L,
+                                "createdAt" to System.currentTimeMillis()
+                            )
+                        )
+                        .addOnSuccessListener {
+                            saving = false
+                            showAdd = false
+                            error = ""
+                        }
+                        .addOnFailureListener { exception ->
+                            saving = false
+                            error = exception.localizedMessage
+                                ?: "Could not save member"
+                        }
+                }
+            )
         }
-    )
+
+        editingMember?.let { member ->
+            EditMemberDialog(
+                member = member,
+                onDismiss = { editingMember = null },
+                onSave = { name, phone ->
+                    db.collection("members")
+                        .document(member.id)
+                        .update(
+                            mapOf(
+                                "name" to name.trim(),
+                                "phone" to phone.trim()
+                            )
+                        )
+                        .addOnSuccessListener {
+                            editingMember = null
+                            error = ""
+                        }
+                        .addOnFailureListener {
+                            error = it.localizedMessage
+                                ?: "Update failed"
+                        }
+                }
+            )
+        }
+    }
 }
 
-
 @Composable
-fun StatCard(title: String, value: String, emoji: String, modifier: Modifier) {
+fun StatCard(
+    title: String,
+    value: String,
+    emoji: String,
+    modifier: Modifier
+) {
     Card(
         modifier = modifier,
         colors = CardDefaults.cardColors(containerColor = Panel),
@@ -339,20 +553,40 @@ fun StatCard(title: String, value: String, emoji: String, modifier: Modifier) {
         Column(Modifier.padding(13.dp)) {
             Text(emoji, fontSize = 20.sp)
             Spacer(Modifier.height(8.dp))
-            Text(value, color = Orange, fontSize = 22.sp,
-                fontWeight = FontWeight.Black)
-            Text(title, color = Muted, fontSize = 9.sp,
-                fontWeight = FontWeight.Bold, lineHeight = 12.sp)
+            Text(
+                value,
+                color = Orange,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Black
+            )
+            Text(
+                title,
+                color = Muted,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold
+            )
         }
     }
 }
 
 @Composable
-fun MemberCard(member: Member, onPaid: () -> Unit, onDelete: () -> Unit) {
-    val active = member.paid && member.expiry > System.currentTimeMillis()
-    val date = if (member.expiry > 0L)
-        SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(Date(member.expiry))
-    else "Not paid"
+fun MemberCard(
+    member: Member,
+    onPaid: () -> Unit,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
+    val active =
+        member.paid && member.expiry > System.currentTimeMillis()
+
+    val date = if (member.expiry > 0L) {
+        SimpleDateFormat(
+            "dd/MM/yyyy",
+            Locale.getDefault()
+        ).format(Date(member.expiry))
+    } else {
+        "Not paid"
+    }
 
     Card(
         colors = CardDefaults.cardColors(containerColor = Panel),
@@ -362,28 +596,48 @@ fun MemberCard(member: Member, onPaid: () -> Unit, onDelete: () -> Unit) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(member.name, color = White, fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp)
+                    Text(
+                        member.name,
+                        color = White,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    )
                     Text(member.phone, color = Muted, fontSize = 12.sp)
                 }
+
                 Text(
                     if (active) "● PAID" else "● OVERDUE",
                     color = if (active) Green else Red,
-                    fontWeight = FontWeight.Bold, fontSize = 10.sp
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 10.sp
                 )
             }
+
             Spacer(Modifier.height(8.dp))
+
             Text("Expiry: $date", color = Muted, fontSize = 11.sp)
+
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Button(
                     onClick = onPaid,
-                    colors = ButtonDefaults.buttonColors(containerColor = Orange)
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = Orange
+                    )
                 ) {
-                    Text("MARK PAID • 2,000 FBU", color = Bg, fontSize = 10.sp)
+                    Text(
+                        "MARK PAID • 2,000 FBU",
+                        color = Bg,
+                        fontSize = 9.sp
+                    )
                 }
-                Spacer(Modifier.width(8.dp))
+            }
+
+            Row {
+                TextButton(onClick = onEdit) {
+                    Text("EDIT", color = Orange)
+                }
                 TextButton(onClick = onDelete) {
-                    Text("DELETE", color = Red, fontSize = 10.sp)
+                    Text("DELETE", color = Red)
                 }
             }
         }
@@ -391,9 +645,14 @@ fun MemberCard(member: Member, onPaid: () -> Unit, onDelete: () -> Unit) {
 }
 
 @Composable
-fun InputBox(value: String, onValue: (String) -> Unit, hint: String) {
+fun InputBox(
+    value: String,
+    onValue: (String) -> Unit,
+    hint: String
+) {
     Column(
-        Modifier.fillMaxWidth()
+        Modifier
+            .fillMaxWidth()
             .background(Panel, RoundedCornerShape(10.dp))
             .padding(horizontal = 13.dp, vertical = 14.dp)
     ) {
@@ -402,11 +661,14 @@ fun InputBox(value: String, onValue: (String) -> Unit, hint: String) {
             onValueChange = onValue,
             singleLine = true,
             textStyle = androidx.compose.ui.text.TextStyle(
-                color = White, fontSize = 14.sp
+                color = White,
+                fontSize = 14.sp
             ),
             decorationBox = { inner ->
                 Box {
-                    if (value.isEmpty()) Text(hint, color = Muted, fontSize = 13.sp)
+                    if (value.isEmpty()) {
+                        Text(hint, color = Muted, fontSize = 13.sp)
+                    }
                     inner()
                 }
             },
@@ -416,46 +678,144 @@ fun InputBox(value: String, onValue: (String) -> Unit, hint: String) {
 }
 
 @Composable
-fun OrangeButton(text: String, onClick: () -> Unit) {
+fun PasswordBox(
+    value: String,
+    onValue: (String) -> Unit
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValue,
+        label = { Text("Password") },
+        visualTransformation = PasswordVisualTransformation(),
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true
+    )
+}
+
+@Composable
+fun OrangeButton(
+    text: String,
+    onClick: () -> Unit
+) {
     Button(
         onClick = onClick,
-        colors = ButtonDefaults.buttonColors(containerColor = Orange),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Orange
+        ),
         shape = RoundedCornerShape(9.dp),
-        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 9.dp)
+        contentPadding = PaddingValues(
+            horizontal = 12.dp,
+            vertical = 9.dp
+        )
     ) {
-        Text(text, color = Bg, fontWeight = FontWeight.Black, fontSize = 10.sp)
+        Text(
+            text,
+            color = Bg,
+            fontWeight = FontWeight.Black,
+            fontSize = 10.sp
+        )
     }
 }
 
 @Composable
-fun AddMemberDialog(onDismiss: () -> Unit, onAdd: (String, String) -> Unit) {
+fun AddMemberDialog(
+    saving: Boolean,
+    onDismiss: () -> Unit,
+    onAdd: (String, String) -> Unit
+) {
     var name by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
 
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = {
+            if (!saving) onDismiss()
+        },
         containerColor = Panel,
-        title = { Text("ADD NEW MEMBER", color = Orange) },
+        title = {
+            Text("ADD NEW MEMBER", color = Orange)
+        },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
-                    name, { name = it },
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text("Member name") },
+                    singleLine = true
+                )
+                OutlinedTextField(
+                    value = phone,
+                    onValueChange = { phone = it },
+                    label = { Text("Phone number") },
+                    singleLine = true
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = !saving &&
+                    name.isNotBlank() &&
+                    phone.isNotBlank(),
+                onClick = {
+                    onAdd(name, phone)
+                }
+            ) {
+                Text(
+                    if (saving) "SAVING..." else "ADD",
+                    color = Orange
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(
+                enabled = !saving,
+                onClick = onDismiss
+            ) {
+                Text("CANCEL", color = Muted)
+            }
+        }
+    )
+}
+
+@Composable
+fun EditMemberDialog(
+    member: Member,
+    onDismiss: () -> Unit,
+    onSave: (String, String) -> Unit
+) {
+    var name by remember(member.id) {
+        mutableStateOf(member.name)
+    }
+    var phone by remember(member.id) {
+        mutableStateOf(member.phone)
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = Panel,
+        title = {
+            Text("EDIT MEMBER", color = Orange)
+        },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
                     label = { Text("Member name") }
                 )
                 OutlinedTextField(
-                    phone, { phone = it },
+                    value = phone,
+                    onValueChange = { phone = it },
                     label = { Text("Phone number") }
                 )
             }
         },
         confirmButton = {
             TextButton(
-                onClick = {
-                    if (name.isNotBlank() && phone.isNotBlank()) {
-                        onAdd(name.trim(), phone.trim())
-                    }
-                }
-            ) { Text("ADD", color = Orange) }
+                enabled = name.isNotBlank() && phone.isNotBlank(),
+                onClick = { onSave(name, phone) }
+            ) {
+                Text("SAVE", color = Orange)
+            }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
