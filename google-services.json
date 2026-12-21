@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "791772220796",
+    "project_id": "agasobanuye-new-d7631",
+    "storage_bucket": "agasobanuye-new-d7631.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:791772220796:android:a07ef1a7cf28b5d4e668f9",
+        "android_client_info": {
+          "package_name": "com.agasobanuye.newvip"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCWu06haJxp4byq9cTuBD_GkhxpWBulTd8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
