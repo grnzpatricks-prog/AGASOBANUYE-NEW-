@@ -1,3 +1,4 @@
+
 @Composable
 private fun LoginScreen(
     auth: FirebaseAuth,
@@ -8,27 +9,29 @@ private fun LoginScreen(
     var error by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
 
-    val admins = listOf(
+    val admins = setOf(
         "grnzpatricks@gmail.com",
         "gatoreeloi2004@gmail.com"
     )
 
     Column(
-        Modifier
+        modifier = Modifier
             .fillMaxSize()
             .background(Dark)
             .padding(24.dp),
         verticalArrangement = Arrangement.Center
     ) {
         Text(
-            "🎬 AGASOBANUYE NEW VIP 🔥",
+            text = "🎬 AGASOBANUYE NEW VIP 🔥",
             color = Orange,
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Black
         )
 
+        Spacer(Modifier.height(12.dp))
+
         Text(
-            "ADMIN LOGIN",
+            text = "ADMIN LOGIN",
             color = White,
             style = MaterialTheme.typography.titleLarge
         )
@@ -37,10 +40,16 @@ private fun LoginScreen(
 
         OutlinedTextField(
             value = email,
-            onValueChange = { email = it.trim() },
+            onValueChange = {
+                email = it.trim()
+                error = ""
+            },
             label = { Text("Admin Email") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Email
+            ),
             colors = fieldColors()
         )
 
@@ -48,11 +57,15 @@ private fun LoginScreen(
 
         OutlinedTextField(
             value = password,
-            onValueChange = { password = it },
+            onValueChange = {
+                password = it
+                error = ""
+            },
             label = { Text("Password") },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+            visualTransformation =
+                androidx.compose.ui.text.input.PasswordVisualTransformation(),
             colors = fieldColors()
         )
 
@@ -60,22 +73,35 @@ private fun LoginScreen(
 
         Button(
             onClick = {
-                if (email.lowercase() !in admins) {
-                    error = "This account is not an authorized admin."
-                } else if (email.isBlank() || password.isBlank()) {
-                    error = "Enter email and password."
-                } else {
-                    loading = true
-                    error = ""
-                    auth.signInWithEmailAndPassword(email, password)
-                        .addOnSuccessListener {
+                val cleanEmail = email.trim().lowercase()
+
+                when {
+                    cleanEmail.isBlank() || password.isBlank() -> {
+                        error = "Enter email and password."
+                    }
+
+                    cleanEmail !in admins -> {
+                        error = "This account is not an authorized admin."
+                    }
+
+                    else -> {
+                        loading = true
+                        error = ""
+
+                        auth.signInWithEmailAndPassword(
+                            cleanEmail,
+                            password
+                        ).addOnCompleteListener { task ->
                             loading = false
-                            onLogin()
+
+                            if (task.isSuccessful) {
+                                onLogin()
+                            } else {
+                                error = task.exception?.localizedMessage
+                                    ?: "Login failed. Check email and password."
+                            }
                         }
-                        .addOnFailureListener {
-                            loading = false
-                            error = "Login failed. Check email and password."
-                        }
+                    }
                 }
             },
             enabled = !loading,
@@ -85,7 +111,7 @@ private fun LoginScreen(
             )
         ) {
             Text(
-                if (loading) "PLEASE WAIT..." else "LOGIN",
+                text = if (loading) "PLEASE WAIT..." else "LOGIN",
                 color = Dark,
                 fontWeight = FontWeight.Bold
             )
@@ -93,12 +119,16 @@ private fun LoginScreen(
 
         if (error.isNotBlank()) {
             Spacer(Modifier.height(12.dp))
-            Text(error, color = Color.Red)
+            Text(
+                text = error,
+                color = Color.Red
+            )
         }
 
         Spacer(Modifier.height(20.dp))
+
         Text(
-            "AUTHORIZED ADMINISTRATORS ONLY",
+            text = "AUTHORIZED ADMINISTRATORS ONLY",
             color = Muted
         )
     }
