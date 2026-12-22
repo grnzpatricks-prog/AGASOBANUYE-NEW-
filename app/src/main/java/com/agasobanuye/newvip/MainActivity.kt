@@ -1,4 +1,3 @@
-
 package com.agasobanuye.newvip
 
 import android.os.Bundle
@@ -33,300 +32,223 @@ private val White = Color(0xFFFFF8F1)
 private val Muted = Color(0xFFB9A99E)
 
 data class Member(
-    val id: String = "",
-    val name: String = "",
-    val phone: String = "",
-    val paid: Boolean = false,
-    val expiry: String = "",
-    val lastPaymentAt: String = ""
+    val id: String = "", val name: String = "", val phone: String = "",
+    val paid: Boolean = false, val expiry: String = "", val lastPaymentAt: String = ""
 )
-
 data class Payment(
-    val id: String = "",
-    val memberId: String = "",
-    val memberName: String = "",
-    val amount: Long = 0,
-    val paymentDate: String = "",
-    val method: String = "",
+    val id: String = "", val memberId: String = "", val memberName: String = "",
+    val amount: Long = 0, val paymentDate: String = "", val method: String = "",
     val adminEmail: String = ""
 )
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent { AppScreen() }
+        setContent { MaterialTheme { AppScreen() } }
     }
+}
+
+private fun tr(language: String, key: String): String {
+    val en = mapOf(
+        "home" to "Home", "members" to "Members", "payments" to "Payments",
+        "reports" to "Reports", "settings" to "Settings", "dashboard" to "DASHBOARD",
+        "total" to "TOTAL MEMBERS", "active" to "ACTIVE MEMBERS",
+        "unpaid" to "UNPAID MEMBERS", "expired" to "EXPIRED MEMBERS",
+        "month" to "THIS MONTH (FBu)", "allmoney" to "TOTAL PAYMENTS (FBu)",
+        "view" to "VIEW DETAILS", "add" to "+ ADD MEMBER",
+        "history" to "PAYMENT HISTORY", "monthly" to "MONTHLY REPORT",
+        "price" to "MONTHLY SUBSCRIPTION PRICE (FBu)", "language" to "LANGUAGE",
+        "admins" to "ADMIN ACCOUNTS", "save" to "SAVE SETTINGS",
+        "name" to "Full name", "phone" to "Phone number", "amount" to "Amount paid (FBu)",
+        "paydate" to "Payment date (yyyy-MM-dd)", "expiry" to "Expiry date (yyyy-MM-dd)",
+        "method" to "Payment method", "saveMember" to "SAVE MEMBER",
+        "record" to "RECORD PAYMENT", "delete" to "DELETE", "edit" to "EDIT",
+        "savePayment" to "SAVE PAYMENT", "cancel" to "CANCEL", "unpaidTag" to "UNPAID",
+        "date" to "Date", "totalReceived" to "All money received",
+        "paymentsMonth" to "Payments this month", "activeCount" to "Active members",
+        "unpaidCount" to "Unpaid members", "allMembers" to "Total members",
+        "methodLabel" to "Method"
+    )
+    val rn = mapOf(
+        "home" to "Ahabanza", "members" to "Abanywanyi", "payments" to "Amafaranga",
+        "reports" to "Raporo", "settings" to "Amatunganyo", "dashboard" to "IBIRANGA",
+        "total" to "ABANYWANYI BOSE", "active" to "ABAKORA", "unpaid" to "ABATARISHURA",
+        "expired" to "ABARENZWE N'IGIHE", "month" to "AYAKIRIWE MURI UKWEZI",
+        "allmoney" to "AMAFARANGA YOSE", "view" to "RABA", "add" to "+ ONGEREKO",
+        "history" to "AMATEKA Y'UBWISHYU", "monthly" to "RAPORO Y'UKWEZI",
+        "price" to "IGICIRO C'UKWEZI (FBu)", "language" to "URURIMI",
+        "admins" to "ABA-ADMIN", "save" to "BIKA", "name" to "Amazina",
+        "phone" to "Numero ya telefone", "amount" to "Amafaranga yishuwe (FBu)",
+        "paydate" to "Itariki yishuye (yyyy-MM-dd)", "expiry" to "Itariki izorangirirako (yyyy-MM-dd)",
+        "method" to "Uburyo bwo kwishura", "saveMember" to "BIKA UMUNYWANYI",
+        "record" to "ANDIKA UBWISHYU", "delete" to "SIBA", "edit" to "HINDURA",
+        "savePayment" to "BIKA UBWISHYU", "cancel" to "HEMBA", "unpaidTag" to "NTIYARISHURA",
+        "date" to "Itariki", "totalReceived" to "Amafaranga yose yinjiye",
+        "paymentsMonth" to "Ubwishyu bwo muri uku kwezi", "activeCount" to "Abanywanyi bakora",
+        "unpaidCount" to "Abatarishura", "allMembers" to "Abanywanyi bose",
+        "methodLabel" to "Uburyo"
+    )
+    val fr = mapOf(
+        "home" to "Accueil", "members" to "Membres", "payments" to "Paiements",
+        "reports" to "Rapports", "settings" to "Paramètres", "dashboard" to "TABLEAU DE BORD",
+        "total" to "TOTAL DES MEMBRES", "active" to "MEMBRES ACTIFS",
+        "unpaid" to "MEMBRES IMPAYÉS", "expired" to "ABONNEMENTS EXPIRÉS",
+        "month" to "CE MOIS (FBu)", "allmoney" to "TOTAL DES PAIEMENTS (FBu)",
+        "view" to "VOIR", "add" to "+ AJOUTER", "history" to "HISTORIQUE DES PAIEMENTS",
+        "monthly" to "RAPPORT MENSUEL", "price" to "PRIX MENSUEL (FBu)",
+        "language" to "LANGUE", "admins" to "COMPTES ADMIN", "save" to "ENREGISTRER",
+        "name" to "Nom complet", "phone" to "Téléphone", "amount" to "Montant payé (FBu)",
+        "paydate" to "Date de paiement (yyyy-MM-dd)", "expiry" to "Date d'expiration (yyyy-MM-dd)",
+        "method" to "Mode de paiement", "saveMember" to "ENREGISTRER LE MEMBRE",
+        "record" to "ENREGISTRER PAIEMENT", "delete" to "SUPPRIMER", "edit" to "MODIFIER",
+        "savePayment" to "ENREGISTRER PAIEMENT", "cancel" to "ANNULER", "unpaidTag" to "IMPAYÉ",
+        "date" to "Date", "totalReceived" to "Total reçu", "paymentsMonth" to "Paiements ce mois",
+        "activeCount" to "Membres actifs", "unpaidCount" to "Membres impayés",
+        "allMembers" to "Total des membres", "methodLabel" to "Mode"
+    )
+    return when (language) { "English" -> en[key] ?: key; "French" -> fr[key] ?: key; else -> rn[key] ?: key }
 }
 
 @Composable
 fun AppScreen() {
     val db = remember { FirebaseFirestore.getInstance() }
     val auth = remember { FirebaseAuth.getInstance() }
-
     var members by remember { mutableStateOf(listOf<Member>()) }
     var payments by remember { mutableStateOf(listOf<Payment>()) }
     var price by remember { mutableLongStateOf(2000L) }
     var language by remember { mutableStateOf("Kirundi") }
-    var page by remember { mutableStateOf("Home") }
-    var showAdd by remember { mutableStateOf(false) }
-    var selectedMember by remember { mutableStateOf<Member?>(null) }
-    var message by remember { mutableStateOf("") }
+    var page by remember { mutableStateOf("home") }
+    var adding by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf<Member?>(null) }
+    var paying by remember { mutableStateOf<Member?>(null) }
+    var error by remember { mutableStateOf("") }
 
     DisposableEffect(Unit) {
-        val memberListener: ListenerRegistration =
-            db.collection("members").addSnapshotListener { snap, _ ->
-                members = snap?.documents?.mapNotNull { d ->
-                    Member(
-                        id = d.id,
-                        name = d.getString("name") ?: "",
-                        phone = d.getString("phone") ?: "",
-                        paid = d.getBoolean("paid") ?: false,
-                        expiry = d.getString("expiry") ?: "",
-                        lastPaymentAt = d.getString("lastPaymentAt") ?: ""
-                    )
-                } ?: emptyList()
-            }
-
-        val paymentListener: ListenerRegistration =
-            db.collection("payments").addSnapshotListener { snap, _ ->
-                payments = snap?.documents?.mapNotNull { d ->
-                    Payment(
-                        id = d.id,
-                        memberId = d.getString("memberId") ?: "",
-                        memberName = d.getString("memberName") ?: "",
-                        amount = d.getLong("amount") ?: 0L,
-                        paymentDate = d.getString("paymentDate") ?: "",
-                        method = d.getString("method") ?: "",
-                        adminEmail = d.getString("adminEmail") ?: ""
-                    )
-                } ?: emptyList()
-            }
-
-        val settingsListener =
-            db.collection("settings").document("app")
-                .addSnapshotListener { snap, _ ->
-                    price = snap?.getLong("price") ?: 2000L
-                    language = snap?.getString("language") ?: "Kirundi"
-                }
-
-        onDispose {
-            memberListener.remove()
-            paymentListener.remove()
-            settingsListener.remove()
+        val a: ListenerRegistration = db.collection("members").addSnapshotListener { s, e ->
+            if (e != null) error = e.localizedMessage ?: "Members load failed"
+            members = s?.documents?.map { d -> Member(
+                d.id, d.getString("name") ?: "", d.getString("phone") ?: "",
+                d.getBoolean("paid") ?: false, d.getString("expiry") ?: "",
+                d.getString("lastPaymentAt") ?: ""
+            ) } ?: emptyList()
         }
+        val b: ListenerRegistration = db.collection("payments").addSnapshotListener { s, e ->
+            if (e != null) error = e.localizedMessage ?: "Payments load failed"
+            payments = s?.documents?.map { d -> Payment(
+                d.id, d.getString("memberId") ?: "", d.getString("memberName") ?: "",
+                d.getLong("amount") ?: 0L, d.getString("paymentDate") ?: "",
+                d.getString("method") ?: "", d.getString("adminEmail") ?: ""
+            ) } ?: emptyList()
+        }
+        val c: ListenerRegistration = db.collection("settings").document("app")
+            .addSnapshotListener { s, _ ->
+                price = s?.getLong("price") ?: 2000L
+                language = s?.getString("language") ?: "Kirundi"
+            }
+        onDispose { a.remove(); b.remove(); c.remove() }
     }
 
     val today = todayString()
+    val monthKey = today.substring(0, 7)
     val active = members.count { it.paid && it.expiry >= today }
     val unpaid = members.count { !it.paid }
-    val expired = members.count { it.paid && it.expiry < today }
-    val month = payments.filter { it.paymentDate.startsWith(today.takeLast(7)) }
-        .sumOf { it.amount }
-    val totalMoney = payments.sumOf { it.amount }
+    val expired = members.count { it.paid && it.expiry.isNotBlank() && it.expiry < today }
+    val monthlyPayments = payments.filter { it.paymentDate.startsWith(monthKey) }
+    val monthlyMoney = monthlyPayments.sumOf { it.amount }
+    val allMoney = payments.sumOf { it.amount }
 
-    Column(
-        Modifier.fillMaxSize().background(Dark)
-    ) {
+    Column(Modifier.fillMaxSize().background(Dark)) {
         Column(Modifier.weight(1f).fillMaxWidth()) {
-            Column(Modifier.padding(16.dp)) {
-                Text("🎬 AGASOBANUYE NEW VIP 🔥",
-                    color = Orange,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Black)
-                Text("MEMBER SUBSCRIPTION TRACKER",
-                    color = White,
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                Text("🎬 AGASOBANUYE NEW VIP 🔥", color = Orange,
+                    style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
+                Text("MEMBER SUBSCRIPTION TRACKER", color = White,
                     style = MaterialTheme.typography.labelSmall)
             }
-
+            if (error.isNotBlank()) Text(error, color = Color.Red, modifier = Modifier.padding(12.dp))
             when (page) {
-                "Home" -> Dashboard(
-                    members.size, active, unpaid, expired,
-                    month, totalMoney,
-                    onNavigate = { page = it }
-                )
-                "Members" -> MembersPage(
-                    members,
-                    onAdd = { showAdd = true },
-                    onSelect = { selectedMember = it },
-                    onDelete = { member ->
-                        db.collection("members").document(member.id).delete()
-                    }
-                )
-                "Payments" -> PaymentsPage(payments)
-                "Reports" -> ReportsPage(members, payments)
-                "Settings" -> SettingsPage(
-                    price, language,
-                    onSave = { newPrice, newLanguage ->
-                        db.collection("settings").document("app")
-                            .set(mapOf(
-                                "price" to newPrice,
-                                "language" to newLanguage
-                            ))
-                    }
-                )
+                "home" -> Dashboard(members.size, active, unpaid, expired, monthlyMoney, allMoney, language) { page = it }
+                "members" -> MembersPage(members, language, { adding = true }, { editing = it }, { paying = it }, { m ->
+                    db.collection("members").document(m.id).delete().addOnFailureListener { error = it.localizedMessage ?: "Delete failed" }
+                })
+                "payments" -> PaymentsPage(payments, language)
+                "reports" -> ReportsPage(members, payments, language)
+                "settings" -> SettingsPage(price, language) { p, l ->
+                    db.collection("settings").document("app").set(mapOf("price" to p, "language" to l))
+                        .addOnFailureListener { error = it.localizedMessage ?: "Settings save failed" }
+                }
             }
         }
-
         NavigationBar(containerColor = Panel) {
-            listOf(
-                "Home" to "⌂",
-                "Members" to "👥",
-                "Payments" to "💰",
-                "Reports" to "📊",
-                "Settings" to "⚙"
-            ).forEach { (name, symbol) ->
-                NavigationBarItem(
-                    selected = page == name,
-                    onClick = { page = name },
-                    icon = { Text(symbol) },
-                    label = {
-                        Text(
-                            when (language) {
-                                "English" -> name
-                                "French" -> when (name) {
-                                    "Home" -> "Accueil"
-                                    "Members" -> "Membres"
-                                    "Payments" -> "Paiements"
-                                    "Reports" -> "Rapports"
-                                    else -> "Réglages"
-                                }
-                                else -> when (name) {
-                                    "Home" -> "Ahabanza"
-                                    "Members" -> "Abanywanyi"
-                                    "Payments" -> "Amafaranga"
-                                    "Reports" -> "Raporo"
-                                    else -> "Settings"
-                                }
-                            },
-                            color = White
-                        )
-                    },
+            listOf("home" to "⌂", "members" to "♟", "payments" to "$", "reports" to "▤", "settings" to "⚙").forEach { (key, icon) ->
+                NavigationBarItem(selected = page == key, onClick = { page = key },
+                    icon = { Text(icon) }, label = { Text(tr(language, key)) },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = Orange,
-                        selectedTextColor = Orange,
-                        unselectedIconColor = Muted,
-                        unselectedTextColor = Muted,
+                        selectedIconColor = Orange, selectedTextColor = Orange,
+                        unselectedIconColor = Muted, unselectedTextColor = Muted,
                         indicatorColor = Dark
-                    )
-                )
-            }
-        }
-    }
-
-    if (showAdd) {
-        AddMemberDialog(
-            price = price,
-            onDismiss = { showAdd = false },
-            onSave = { name, phone, amount, paymentDate, expiry, method ->
-                val memberRef = db.collection("members").document()
-                val batch = db.batch()
-                batch.set(memberRef, mapOf(
-                    "name" to name,
-                    "phone" to phone,
-                    "paid" to (amount > 0),
-                    "expiry" to expiry,
-                    "lastPaymentAt" to if (amount > 0) paymentDate else ""
-                ))
-
-                if (amount > 0) {
-                    val paymentRef = db.collection("payments").document()
-                    batch.set(paymentRef, mapOf(
-                        "memberId" to memberRef.id,
-                        "memberName" to name,
-                        "amount" to amount,
-                        "paymentDate" to paymentDate,
-                        "method" to method,
-                        "adminEmail" to (auth.currentUser?.email ?: "")
                     ))
-                }
-                batch.commit()
-                showAdd = false
             }
-        )
+        }
     }
 
-    selectedMember?.let { member ->
-        PaymentDialog(
-            member = member,
-            price = price,
-            onDismiss = { selectedMember = null },
-            onSave = { amount, date, method ->
-                val base = if (member.expiry > date) member.expiry else date
-                val newExpiry = addOneMonth(base)
-                val batch = db.batch()
-                batch.update(
-                    db.collection("members").document(member.id),
-                    mapOf(
-                        "paid" to true,
-                        "expiry" to newExpiry,
-                        "lastPaymentAt" to date
-                    )
-                )
-                val paymentRef = db.collection("payments").document()
-                batch.set(paymentRef, mapOf(
-                    "memberId" to member.id,
-                    "memberName" to member.name,
-                    "amount" to amount,
-                    "paymentDate" to date,
-                    "method" to method,
-                    "adminEmail" to (auth.currentUser?.email ?: "")
-                ))
-                batch.commit()
-                selectedMember = null
-            }
-        )
+    if (adding) AddMemberDialog(price, language, { adding = false }) { n, ph, amount, date, expiry, method ->
+        val ref = db.collection("members").document()
+        val batch = db.batch()
+        batch.set(ref, mapOf("name" to n, "phone" to ph, "paid" to (amount > 0),
+            "expiry" to if (amount > 0) expiry else "", "lastPaymentAt" to if (amount > 0) date else ""))
+        if (amount > 0) {
+            val p = db.collection("payments").document()
+            batch.set(p, mapOf("memberId" to ref.id, "memberName" to n, "amount" to amount,
+                "paymentDate" to date, "method" to method,
+                "adminEmail" to (auth.currentUser?.email ?: ""), "createdAt" to System.currentTimeMillis()))
+        }
+        batch.commit().addOnFailureListener { error = it.localizedMessage ?: "Save failed" }
+        adding = false
     }
+
+    editing?.let { m -> EditMemberDialog(m, language, { editing = null }) { n, ph ->
+        db.collection("members").document(m.id).update(mapOf("name" to n, "phone" to ph))
+            .addOnFailureListener { error = it.localizedMessage ?: "Update failed" }
+        editing = null
+    } }
+
+    paying?.let { m -> PaymentDialog(m, price, language, { paying = null }) { amount, date, method ->
+        val base = if (m.expiry.isNotBlank() && m.expiry > date) m.expiry else date
+        val expiry = addOneMonth(base)
+        val batch = db.batch()
+        batch.update(db.collection("members").document(m.id), mapOf(
+            "paid" to true, "expiry" to expiry, "lastPaymentAt" to date))
+        val ref = db.collection("payments").document()
+        batch.set(ref, mapOf("memberId" to m.id, "memberName" to m.name, "amount" to amount,
+            "paymentDate" to date, "method" to method,
+            "adminEmail" to (auth.currentUser?.email ?: ""), "createdAt" to System.currentTimeMillis()))
+        batch.commit().addOnFailureListener { error = it.localizedMessage ?: "Payment save failed" }
+        paying = null
+    } }
 }
 
 @Composable
-fun Dashboard(
-    total: Int,
-    active: Int,
-    unpaid: Int,
-    expired: Int,
-    monthMoney: Long,
-    allMoney: Long,
-    onNavigate: (String) -> Unit
-) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(16.dp)
-    ) {
-        Text("DASHBOARD", color = White,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold)
+private fun Dashboard(total: Int, active: Int, unpaid: Int, expired: Int, month: Long, all: Long,
+                      language: String, navigate: (String) -> Unit) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Text(tr(language, "dashboard"), color = White, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(14.dp))
-
         val cards = listOf(
-            Triple("TOTAL MEMBERS", total.toString(), "Members"),
-            Triple("ACTIVE MEMBERS", active.toString(), "Members"),
-            Triple("UNPAID MEMBERS", unpaid.toString(), "Members"),
-            Triple("EXPIRED MEMBERS", expired.toString(), "Members"),
-            Triple("THIS MONTH (FBu)", money(monthMoney), "Reports"),
-            Triple("TOTAL PAYMENTS (FBu)", money(allMoney), "Payments")
+            Triple("total", total.toString(), "members"), Triple("active", active.toString(), "members"),
+            Triple("unpaid", unpaid.toString(), "members"), Triple("expired", expired.toString(), "members"),
+            Triple("month", money(month), "reports"), Triple("allmoney", money(all), "payments")
         )
-
         cards.chunked(2).forEach { pair ->
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                pair.forEach { card ->
-                    Card(
-                        modifier = Modifier.weight(1f).padding(bottom = 12.dp)
-                            .clickable { onNavigate(card.third) },
-                        colors = CardDefaults.cardColors(containerColor = Panel),
-                        shape = RoundedCornerShape(14.dp)
-                    ) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                pair.forEach { item ->
+                    Card(Modifier.weight(1f).padding(bottom = 12.dp).clickable { navigate(item.third) },
+                        shape = RoundedCornerShape(14.dp), colors = CardDefaults.cardColors(containerColor = Panel)) {
                         Column(Modifier.padding(14.dp)) {
-                            Text(card.first, color = Muted,
-                                style = MaterialTheme.typography.labelSmall)
+                            Text(tr(language, item.first), color = Muted, style = MaterialTheme.typography.labelSmall)
                             Spacer(Modifier.height(12.dp))
-                            Text(card.second, color = Orange,
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Black)
-                            Text("VIEW DETAILS →", color = White,
-                                style = MaterialTheme.typography.labelSmall)
+                            Text(item.second, color = Orange, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Black)
+                            Text(tr(language, "view") + " →", color = White, style = MaterialTheme.typography.labelSmall)
                         }
                     }
                 }
@@ -336,50 +258,29 @@ fun Dashboard(
 }
 
 @Composable
-fun MembersPage(
-    members: List<Member>,
-    onAdd: () -> Unit,
-    onSelect: (Member) -> Unit,
-    onDelete: (Member) -> Unit
-) {
+private fun MembersPage(members: List<Member>, language: String, add: () -> Unit,
+                        edit: (Member) -> Unit, pay: (Member) -> Unit, delete: (Member) -> Unit) {
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text("MEMBERS", color = White,
-                style = MaterialTheme.typography.titleLarge)
-            Button(onClick = onAdd,
-                colors = ButtonDefaults.buttonColors(containerColor = Orange)) {
-                Text("+ ADD MEMBER", color = Dark)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(tr(language, "members").uppercase(), color = White, style = MaterialTheme.typography.titleLarge)
+            Button(onClick = add, colors = ButtonDefaults.buttonColors(containerColor = Orange)) {
+                Text(tr(language, "add"), color = Dark)
             }
         }
-        Spacer(Modifier.height(12.dp))
         LazyColumn {
-            items(members) { member ->
-                Card(
-                    Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                    colors = CardDefaults.cardColors(containerColor = Panel)
-                ) {
+            items(members) { m ->
+                Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = Panel)) {
                     Column(Modifier.padding(14.dp)) {
-                        Text(member.name, color = White,
-                            fontWeight = FontWeight.Bold)
-                        Text(member.phone, color = Muted)
-                        Text(
-                            if (member.paid) "Expiry: ${member.expiry}"
-                            else "UNPAID",
-                            color = if (member.paid) Orange else Color.Red
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(
-                                onClick = { onSelect(member) },
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = Orange
-                                )
-                            ) { Text("RECORD PAYMENT", color = Dark) }
-                            OutlinedButton(onClick = { onDelete(member) }) {
-                                Text("DELETE", color = White)
+                        Text(m.name, color = White, fontWeight = FontWeight.Bold)
+                        Text(m.phone, color = Muted)
+                        Text(if (m.paid) "${tr(language, "expiry")}: ${m.expiry}" else tr(language, "unpaidTag"),
+                            color = if (m.paid) Orange else Color.Red)
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Button(onClick = { pay(m) }, colors = ButtonDefaults.buttonColors(containerColor = Orange)) {
+                                Text(tr(language, "record"), color = Dark)
                             }
+                            OutlinedButton(onClick = { edit(m) }) { Text(tr(language, "edit"), color = White) }
+                            OutlinedButton(onClick = { delete(m) }) { Text(tr(language, "delete"), color = White) }
                         }
                     }
                 }
@@ -389,24 +290,17 @@ fun MembersPage(
 }
 
 @Composable
-fun PaymentsPage(payments: List<Payment>) {
+private fun PaymentsPage(payments: List<Payment>, language: String) {
     Column(Modifier.fillMaxSize().padding(16.dp)) {
-        Text("PAYMENT HISTORY", color = White,
-            style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(12.dp))
+        Text(tr(language, "history"), color = White, style = MaterialTheme.typography.titleLarge)
         LazyColumn {
-            items(payments.sortedByDescending { it.paymentDate }) { payment ->
-                Card(
-                    Modifier.fillMaxWidth().padding(bottom = 10.dp),
-                    colors = CardDefaults.cardColors(containerColor = Panel)
-                ) {
+            items(payments.sortedByDescending { it.paymentDate }) { p ->
+                Card(Modifier.fillMaxWidth().padding(vertical = 6.dp), colors = CardDefaults.cardColors(containerColor = Panel)) {
                     Column(Modifier.padding(14.dp)) {
-                        Text(payment.memberName, color = White,
-                            fontWeight = FontWeight.Bold)
-                        Text("${money(payment.amount)} FBu",
-                            color = Orange)
-                        Text("Date: ${payment.paymentDate}", color = Muted)
-                        Text("Method: ${payment.method}", color = Muted)
+                        Text(p.memberName, color = White, fontWeight = FontWeight.Bold)
+                        Text("${money(p.amount)} FBu", color = Orange)
+                        Text("${tr(language, "date")}: ${p.paymentDate}", color = Muted)
+                        Text("${tr(language, "methodLabel")}: ${p.method}", color = Muted)
                     }
                 }
             }
@@ -415,275 +309,170 @@ fun PaymentsPage(payments: List<Payment>) {
 }
 
 @Composable
-fun ReportsPage(members: List<Member>, payments: List<Payment>) {
-    val month = todayString().takeLast(7)
-    val monthly = payments.filter { it.paymentDate.endsWith(month) }
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(16.dp)
-    ) {
-        Text("MONTHLY REPORT", color = White,
-            style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(16.dp))
-        StatLine("Total members", members.size.toString())
-        StatLine("Active members", members.count {
-            it.paid && it.expiry >= todayString()
-        }.toString())
-        StatLine("Unpaid members", members.count { !it.paid }.toString())
-        StatLine("Payments this month", monthly.size.toString())
-        StatLine("Money this month", "${money(monthly.sumOf { it.amount })} FBu")
-        StatLine("All money received", "${money(payments.sumOf { it.amount })} FBu")
+private fun ReportsPage(members: List<Member>, payments: List<Payment>, language: String) {
+    val today = todayString()
+    val month = payments.filter { it.paymentDate.startsWith(today.substring(0, 7)) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Text(tr(language, "monthly"), color = White, style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(12.dp))
+        StatLine(tr(language, "allMembers"), members.size.toString())
+        StatLine(tr(language, "activeCount"), members.count { it.paid && it.expiry >= today }.toString())
+        StatLine(tr(language, "unpaidCount"), members.count { !it.paid }.toString())
+        StatLine(tr(language, "paymentsMonth"), month.size.toString())
+        StatLine(tr(language, "month"), "${money(month.sumOf { it.amount })} FBu")
+        StatLine(tr(language, "totalReceived"), "${money(payments.sumOf { it.amount })} FBu")
     }
 }
 
 @Composable
-fun SettingsPage(
-    price: Long,
-    language: String,
-    onSave: (Long, String) -> Unit
-) {
+private fun SettingsPage(price: Long, language: String, save: (Long, String) -> Unit) {
     var priceText by remember(price) { mutableStateOf(price.toString()) }
-    var selectedLanguage by remember(language) { mutableStateOf(language) }
-
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(16.dp)
-    ) {
-        Text("SETTINGS", color = White,
-            style = MaterialTheme.typography.titleLarge)
-        Spacer(Modifier.height(16.dp))
-        Text("MONTHLY SUBSCRIPTION PRICE (FBu)", color = Muted)
-        OutlinedTextField(
-            value = priceText,
-            onValueChange = { priceText = it.filter(Char::isDigit) },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            colors = fieldColors()
-        )
-        Spacer(Modifier.height(16.dp))
-        Text("LANGUAGE", color = Muted)
-        listOf("Kirundi", "English", "French").forEach { lang ->
-            Row(
-                Modifier.fillMaxWidth().clickable {
-                    selectedLanguage = lang
-                }.padding(8.dp)
-            ) {
-                RadioButton(
-                    selected = selectedLanguage == lang,
-                    onClick = { selectedLanguage = lang },
-                    colors = RadioButtonDefaults.colors(selectedColor = Orange)
-                )
-                Text(lang, color = White,
-                    modifier = Modifier.padding(top = 12.dp))
+    var lang by remember(language) { mutableStateOf(language) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Text(tr(language, "settings").uppercase(), color = White, style = MaterialTheme.typography.titleLarge)
+        Spacer(Modifier.height(14.dp))
+        Text(tr(language, "price"), color = Muted)
+        OutlinedTextField(priceText, { priceText = it.filter(Char::isDigit) }, Modifier.fillMaxWidth(),
+            singleLine = true, colors = fieldColors())
+        Spacer(Modifier.height(14.dp))
+        Text(tr(language, "language"), color = Muted)
+        listOf("Kirundi", "English", "French").forEach { option ->
+            Row(Modifier.fillMaxWidth().clickable { lang = option }.padding(6.dp)) {
+                RadioButton(lang == option, { lang = option }, colors = RadioButtonDefaults.colors(selectedColor = Orange))
+                Text(option, color = White, modifier = Modifier.padding(top = 12.dp))
             }
         }
         Spacer(Modifier.height(12.dp))
-        Text("ADMIN ACCOUNTS", color = Muted)
+        Text(tr(language, "admins"), color = Muted)
         Text("grnzpatricks@gmail.com", color = White)
         Text("gatoreeloi2004@gmail.com", color = White)
-        Text("Manage admin access through Firebase Authentication.",
-            color = Muted)
-        Spacer(Modifier.height(20.dp))
-        Button(
-            onClick = {
-                onSave(priceText.toLongOrNull() ?: 2000L, selectedLanguage)
-            },
-            modifier = Modifier.fillMaxWidth(),
-            colors = ButtonDefaults.buttonColors(containerColor = Orange)
-        ) {
-            Text("SAVE SETTINGS", color = Dark,
-                fontWeight = FontWeight.Bold)
+        Text("Manage admin accounts in Firebase Authentication.", color = Muted)
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = { save(priceText.toLongOrNull() ?: 2000L, lang) },
+            modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Orange)) {
+            Text(tr(language, "save"), color = Dark, fontWeight = FontWeight.Bold)
         }
     }
 }
 
 @Composable
-fun AddMemberDialog(
-    price: Long,
-    onDismiss: () -> Unit,
-    onSave: (String, String, Long, String, String, String) -> Unit
-) {
+private fun AddMemberDialog(price: Long, language: String, dismiss: () -> Unit,
+                            save: (String, String, Long, String, String, String) -> Unit) {
     var name by remember { mutableStateOf("") }
     var phone by remember { mutableStateOf("") }
     var amount by remember { mutableStateOf(price.toString()) }
     var date by remember { mutableStateOf(todayString()) }
     var expiry by remember { mutableStateOf(addOneMonth(todayString())) }
-    var method by remember { mutableStateOf("Cash") }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Panel,
-        title = { Text("ADD NEW MEMBER", color = Orange) },
+    var method by remember { mutableStateOf("Lumicash") }
+    var invalid by remember { mutableStateOf(false) }
+    AlertDialog(onDismissRequest = dismiss, containerColor = Panel,
+        title = { Text(tr(language, "add").removePrefix("+ "), color = Orange) },
         text = {
-            Column(
-                Modifier.heightIn(max = 480.dp)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                FormField("Full name", name) { name = it }
-                FormField("Phone number", phone) { phone = it }
-                FormField("Amount paid (FBu)", amount) {
-                    amount = it.filter(Char::isDigit)
-                }
-                FormField("Payment date (yyyy-MM-dd)", date) {
-                    date = it
-                    expiry = addOneMonth(it)
-                }
-                FormField("Expiry date (yyyy-MM-dd)", expiry) {
-                    expiry = it
-                }
-                Text("Payment method", color = Muted)
-                listOf("Lumicash", "EcoCash", "Cash").forEach {
-                    Row(Modifier.clickable { method = it }) {
-                        RadioButton(
-                            selected = method == it,
-                            onClick = { method = it },
-                            colors = RadioButtonDefaults.colors(
-                                selectedColor = Orange
-                            )
-                        )
-                        Text(it, color = White,
-                            modifier = Modifier.padding(top = 12.dp))
+            Column(Modifier.heightIn(max = 480.dp).verticalScroll(rememberScrollState())) {
+                FormField(tr(language, "name"), name) { name = it }
+                FormField(tr(language, "phone"), phone) { phone = it }
+                FormField(tr(language, "amount"), amount) { amount = it.filter(Char::isDigit) }
+                FormField(tr(language, "paydate"), date) { date = it; if (validDate(it)) expiry = addOneMonth(it) }
+                FormField(tr(language, "expiry"), expiry) { expiry = it }
+                Text(tr(language, "method"), color = Muted)
+                listOf("Lumicash", "EcoCash", "Cash").forEach { opt ->
+                    Row(Modifier.clickable { method = opt }) {
+                        RadioButton(method == opt, { method = opt }, colors = RadioButtonDefaults.colors(selectedColor = Orange))
+                        Text(opt, color = White, modifier = Modifier.padding(top = 12.dp))
                     }
                 }
+                if (invalid) Text("Check name, phone and dates (yyyy-MM-dd).", color = Color.Red)
             }
         },
         confirmButton = {
-            Button(
-                onClick = {
-                    if (name.isNotBlank() && phone.isNotBlank() &&
-                        validDate(date) && validDate(expiry)
-                    ) {
-                        onSave(name, phone, amount.toLongOrNull() ?: 0L,
-                            date, expiry, method)
-                    }
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = Orange)
-            ) { Text("SAVE MEMBER", color = Dark) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("CANCEL", color = White)
+            Button(onClick = {
+                if (name.isNotBlank() && phone.isNotBlank() && validDate(date) &&
+                    ((amount.toLongOrNull() ?: 0L) == 0L || validDate(expiry))) {
+                    save(name.trim(), phone.trim(), amount.toLongOrNull() ?: 0L, date, expiry, method)
+                } else invalid = true
+            }, colors = ButtonDefaults.buttonColors(containerColor = Orange)) {
+                Text(tr(language, "saveMember"), color = Dark)
             }
-        }
+        },
+        dismissButton = { TextButton(onClick = dismiss) { Text(tr(language, "cancel"), color = White) } }
     )
 }
 
 @Composable
-fun PaymentDialog(
-    member: Member,
-    price: Long,
-    onDismiss: () -> Unit,
-    onSave: (Long, String, String) -> Unit
-) {
+private fun EditMemberDialog(member: Member, language: String, dismiss: () -> Unit,
+                             save: (String, String) -> Unit) {
+    var name by remember { mutableStateOf(member.name) }
+    var phone by remember { mutableStateOf(member.phone) }
+    AlertDialog(onDismissRequest = dismiss, containerColor = Panel,
+        title = { Text(tr(language, "edit"), color = Orange) },
+        text = { Column { FormField(tr(language, "name"), name) { name = it }; FormField(tr(language, "phone"), phone) { phone = it } } },
+        confirmButton = { Button(onClick = { if (name.isNotBlank() && phone.isNotBlank()) save(name.trim(), phone.trim()) },
+            colors = ButtonDefaults.buttonColors(containerColor = Orange)) { Text(tr(language, "save"), color = Dark) } },
+        dismissButton = { TextButton(onClick = dismiss) { Text(tr(language, "cancel"), color = White) } }
+    )
+}
+
+@Composable
+private fun PaymentDialog(member: Member, price: Long, language: String, dismiss: () -> Unit,
+                          save: (Long, String, String) -> Unit) {
     var amount by remember { mutableStateOf(price.toString()) }
     var date by remember { mutableStateOf(todayString()) }
-    var method by remember { mutableStateOf("Cash") }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = Panel,
-        title = { Text("PAYMENT: ${member.name}", color = Orange) },
+    var method by remember { mutableStateOf("Lumicash") }
+    var invalid by remember { mutableStateOf(false) }
+    AlertDialog(onDismissRequest = dismiss, containerColor = Panel,
+        title = { Text("${tr(language, "record")}: ${member.name}", color = Orange) },
         text = {
             Column {
-                FormField("Amount (FBu)", amount) {
-                    amount = it.filter(Char::isDigit)
-                }
-                FormField("Payment date (yyyy-MM-dd)", date) { date = it }
-                listOf("Lumicash", "EcoCash", "Cash").forEach {
-                    Row(Modifier.clickable { method = it }) {
-                        RadioButton(
-                            selected = method == it,
-                            onClick = { method = it },
-                            colors = RadioButtonDefaults.colors(
-                                selectedColor = Orange
-                            )
-                        )
-                        Text(it, color = White,
-                            modifier = Modifier.padding(top = 12.dp))
+                FormField(tr(language, "amount"), amount) { amount = it.filter(Char::isDigit) }
+                FormField(tr(language, "paydate"), date) { date = it }
+                listOf("Lumicash", "EcoCash", "Cash").forEach { opt ->
+                    Row(Modifier.clickable { method = opt }) {
+                        RadioButton(method == opt, { method = opt }, colors = RadioButtonDefaults.colors(selectedColor = Orange))
+                        Text(opt, color = White, modifier = Modifier.padding(top = 12.dp))
                     }
                 }
+                if (invalid) Text("Enter a positive amount and valid date.", color = Color.Red)
             }
         },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val value = amount.toLongOrNull() ?: 0L
-                    if (value > 0 && validDate(date)) {
-                        onSave(value, date, method)
-                    }
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = Orange)
-            ) { Text("SAVE PAYMENT", color = Dark) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text("CANCEL", color = White)
-            }
-        }
+        confirmButton = { Button(onClick = {
+            val value = amount.toLongOrNull() ?: 0L
+            if (value > 0 && validDate(date)) save(value, date, method) else invalid = true
+        }, colors = ButtonDefaults.buttonColors(containerColor = Orange)) { Text(tr(language, "savePayment"), color = Dark) } },
+        dismissButton = { TextButton(onClick = dismiss) { Text(tr(language, "cancel"), color = White) } }
     )
 }
 
 @Composable
-fun FormField(label: String, value: String, onChange: (String) -> Unit) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onChange,
-        label = { Text(label, color = Muted) },
-        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
-        singleLine = true,
-        colors = fieldColors()
-    )
+private fun FormField(label: String, value: String, change: (String) -> Unit) {
+    OutlinedTextField(value, change, label = { Text(label, color = Muted) },
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp), singleLine = true, colors = fieldColors())
 }
-
 @Composable
-fun fieldColors() = OutlinedTextFieldDefaults.colors(
-    focusedTextColor = White,
-    unfocusedTextColor = White,
-    focusedBorderColor = Orange,
-    unfocusedBorderColor = Muted,
-    cursorColor = Orange,
-    focusedLabelColor = Orange,
-    unfocusedLabelColor = Muted
+private fun fieldColors() = OutlinedTextFieldDefaults.colors(
+    focusedTextColor = White, unfocusedTextColor = White, focusedBorderColor = Orange,
+    unfocusedBorderColor = Muted, cursorColor = Orange, focusedLabelColor = Orange, unfocusedLabelColor = Muted
 )
-
 @Composable
-fun StatLine(label: String, value: String) {
-    Card(
-        Modifier.fillMaxWidth().padding(bottom = 10.dp),
-        colors = CardDefaults.cardColors(containerColor = Panel)
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(16.dp),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(label, color = White)
-            Text(value, color = Orange, fontWeight = FontWeight.Bold)
+private fun StatLine(label: String, value: String) {
+    Card(Modifier.fillMaxWidth().padding(bottom = 10.dp), colors = CardDefaults.cardColors(containerColor = Panel)) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label, color = White); Text(value, color = Orange, fontWeight = FontWeight.Bold)
         }
     }
 }
-
-fun todayString(): String =
-    SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
-
-fun validDate(value: String): Boolean = try {
-    val format = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-    format.isLenient = false
-    format.parse(value) != null
-} catch (_: Exception) {
-    false
-}
-
-fun addOneMonth(value: String): String = try {
-    val format = SimpleDateFormat("yyyy-MM-dd", Locale.US)
-    format.isLenient = false
-    val date = format.parse(value) ?: return value
-    val calendar = Calendar.getInstance()
-    calendar.time = date
-    calendar.add(Calendar.MONTH, 1)
-    format.format(calendar.time)
-} catch (_: Exception) {
-    value
-}
-
-fun money(value: Long): String =
-    String.format(Locale.US, "%,d", value)
+private fun todayString(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+private fun validDate(value: String): Boolean = try {
+    val f = SimpleDateFormat("yyyy-MM-dd", Locale.US); f.isLenient = false
+    val d = f.parse(value) ?: return false
+    f.format(d) == value
+} catch (_: Exception) { false }
+private fun addOneMonth(value: String): String = try {
+    val f = SimpleDateFormat("yyyy-MM-dd", Locale.US); f.isLenient = false
+    val d = f.parse(value) ?: return value
+    val cal = Calendar.getInstance(); cal.time = d
+    val day = cal.get(Calendar.DAY_OF_MONTH)
+    cal.set(Calendar.DAY_OF_MONTH, 1); cal.add(Calendar.MONTH, 1)
+    cal.set(Calendar.DAY_OF_MONTH, minOf(day, cal.getActualMaximum(Calendar.DAY_OF_MONTH)))
+    f.format(cal.time)
+} catch (_: Exception) { value }
+private fun money(value: Long): String = String.format(Locale.US, "%,d", value)
